@@ -26,7 +26,12 @@ Registry.Add("road.engines", function(ctx) {
         if (skipped++ < page.offset) continue;
         if (rows.len() >= page.limit) continue;
         local cargo = GSEngine.GetCargoType(engine);
+        local refit_cargos = [];
+        foreach (c, _ in GSCargoList()) {
+            if (GSEngine.CanRefitCargo(engine, c)) refit_cargos.append(Util.Label(c));
+        }
         rows.append({
+            refit_cargos = refit_cargos,
             id = engine, name = Util.Name(GSEngine.GetName(engine)),
             cargo = cargo, label = Util.IsCargo(cargo) ? Util.Label(cargo) : "",
             capacity = GSEngine.GetCapacity(engine), max_speed = GSEngine.GetMaxSpeed(engine),

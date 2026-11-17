@@ -238,7 +238,9 @@ add(
         visibility="company_filtered",
         returns="{id, name, is_me, is_ai, bankrupt, cash*, loan*, company_value, performance, "
         "quarterly: [{income, expenses, delivered, value, performance}], operating_profit, "
-        "vehicles: {rail, road, water, air}, stations, rail_pieces, road_pieces} (* own only)",
+        "vehicles: {rail, road, water, air}, stations, rail_pieces, road_pieces, "
+        "infrastructure_maintenance*: {enabled, monthly: {rail, signals, road, canal, station, airport}, monthly_total}} "
+        "(* own only)",
     ),
     Command(
         "inspect.stations",
@@ -343,7 +345,7 @@ add(
         (Arg("offset", "int", False, 0), Arg("limit", "int", False, 50)),
         mode="rail",
         returns="{engines: [{id, name, wagon, cargo, label, capacity, max_speed, power, price, "
-        "running_cost, reliability, rail_type}], total, next_offset}",
+        "running_cost, reliability, rail_type, refit_cargos: [LABEL]}], total, next_offset}",
         cost=2,
     ),
     Command(
@@ -495,7 +497,7 @@ add(
         (Arg("offset", "int", False, 0), Arg("limit", "int", False, 50)),
         mode="road",
         returns="{engines: [{id, name, cargo, label, capacity, max_speed, price, running_cost, "
-        "reliability, road_type}], total, next_offset}",
+        "reliability, road_type, articulated, refit_cargos: [LABEL]}], total, next_offset}",
         cost=2,
     ),
     Command(

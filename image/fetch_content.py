@@ -142,6 +142,22 @@ def install_hogex(cache: Path, install_dir: Path, *, no_loans: bool = False) -> 
     return target
 
 
+def install_newgrfs(cache: Path, install_dir: Path, newgrfs: list[dict]) -> None:
+    """Fetch checksummed archives, safely extract, and verify each loaded GRF file."""
+    destination = install_dir / "newgrf"
+    destination.mkdir(parents=True, exist_ok=True)
+    for grf in newgrfs:
+        asset = {"url": grf["url"], "sha256": grf["sha256"], "file": grf["filename"]}
+        archive = fetch(cache, {grf["grfid"]: asset})[grf["grfid"]]
+        with tarfile.open(archive, "r:gz") as tar:
+            tar.extractall(destination, filter="data")
+        path = (destination / grf["grf_path"]).resolve()
+        if not path.is_relative_to(destination.resolve()):
+            raise RuntimeError("NewGRF path escapes installation")
+        if not path.is_file() or sha256(path) != grf["grf_sha256"]:
+            raise RuntimeError(f"NewGRF file checksum mismatch: {grf['grf_path']}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--cache", type=Path, default=Path("/opt/openttd/cache"))

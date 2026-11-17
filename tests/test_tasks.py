@@ -2,6 +2,7 @@
 attaches to every llm seat must agree with its own spec (horizon, cargo ids, seat names,
 targets, rules)."""
 
+import json
 import re
 import tomllib
 from pathlib import Path
@@ -14,7 +15,7 @@ from openttd_bench.tasks.tasks_shared import PROFIT_TARGET, SEEDS
 from openttd_bench.taskset import agent_budget_seconds
 
 ROOT = Path(__file__).resolve().parent.parent
-CARGO_LINE = re.compile(r"^  ([A-Z_]{4}) \(id (\d+)\): (.+)$", re.M)
+CARGO_LINE = re.compile(r"^  ([A-Z0-9_]{4}) \(id (\d+)\): (.+)$", re.M)
 
 
 def test_registry_names_modules_and_configs_agree():
@@ -31,22 +32,17 @@ def test_registry_names_modules_and_configs_agree():
 
 
 CONFIG_PARAMS = sorted(
-    {
-        (taskset["experiment"], tuple(sorted((k, tuple(v) if isinstance(v, list) else v)
-                                             for k, v in taskset.get("params", {}).items())))
-        for taskset in (tomllib.loads(p.read_text())["env"]["taskset"] for p in (ROOT / "configs").rglob("*.toml"))
-    }
-    | {(name, ()) for name in EXPERIMENTS}
-    | {("mixed_hogex_realtime_10y", (("hogex_seats", 1), ("llm_seats", 3))),
-       ("mixed_hogex_realtime_10y", (("hogex_seats", 1), ("llm_seats", 2))),
-       ("mixed_hogex_realtime_10y", (("hogex_seats", 2), ("llm_seats", 1)))}
+    {(t["experiment"], json.dumps(t.get("params", {}), sort_keys=True))
+     for t in (tomllib.loads(p.read_text())["env"]["taskset"] for p in (ROOT / "configs").rglob("*.toml"))}
+    | {(name, "{}") for name in EXPERIMENTS}
+    | {("mixed_hogex_realtime_10y", json.dumps({"hogex_seats": h, "llm_seats": l}, sort_keys=True))
+       for h, l in [(1, 3), (1, 2), (2, 1)]}
 )
-
 
 @pytest.mark.parametrize(("name", "params"), [(n, p) for n, p in CONFIG_PARAMS if n != "sandbox_smoke"])
 def test_seat_prompts_match_their_own_spec(name, params):
     module = experiment(name)
-    params = {k: list(v) if isinstance(v, tuple) else v for k, v in params}
+    params = json.loads(params)
     spec = module.spec(SEEDS[0], "some/model", **params)
     assert module.spec(SEEDS[1], "some/model", **params).spec_hash != spec.spec_hash
     # Check fields, not substrings: the experiment name itself may contain 'promptv2'.

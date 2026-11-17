@@ -139,6 +139,8 @@ class Rules(BaseModel):
     game_speed_percent: int = 400
     max_loan: int | None = Field(default=None, ge=0)
     """Explicit engine loan cap; None preserves the historical 500k configuration."""
+    infrastructure_maintenance: bool | None = None
+    """None preserves historical configuration; True enables standard engine maintenance."""
     clock: ClockMode = "paused"
     """`paused`: the clock is a barrier — time advances only while every active seat waits,
     so thinking costs no game time. `realtime`: the clock starts at the first seat action and
@@ -179,11 +181,28 @@ class Rules(BaseModel):
 
 
 class NewGRF(BaseModel):
-    """Future: a pinned NewGRF. Participates in `cargo_table()` once supported."""
+    """A pinned NewGRF archive and the exact file/configuration loaded from it."""
 
     name: str
     content_id: int
-    md5: str | None = None
+    md5: str = Field(pattern=r"^[0-9a-f]{32}$")
+    url: str = Field(pattern=r"^https://")
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    filename: str = Field(pattern=r"^[A-Za-z0-9_.-]+$")
+    grf_path: str = Field(pattern=r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\.grf$")
+    grf_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    grfid: str = Field(pattern=r"^[0-9a-f]{8}$")
+    parameters: list[int] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _pinned(self) -> NewGRF:
+        if self.grf_path.split("/")[0] in {".", ".."}:
+            raise ValueError("NewGRF path must name a package directory")
+        if any(not 0 <= p <= 0xFFFFFFFF for p in self.parameters):
+            raise ValueError("NewGRF parameters must be uint32")
+        if len(self.parameters) > 128:
+            raise ValueError("at most 128 NewGRF parameters")
+        return self
 
 
 class Ports(BaseModel):
@@ -222,8 +241,8 @@ class TaskSpec(BaseModel):
             raise ValueError(f"{self.name}: at most 4 companies are supported")
         if not self.objective:
             raise ValueError(f"{self.name}: an objective needs at least one term")
-        if self.newgrfs:
-            raise ValueError(f"{self.name}: NewGRF cargo tables are not generated yet; drop newgrfs")
+        if len({g.grfid for g in self.newgrfs}) != len(self.newgrfs):
+            raise ValueError("NewGRF IDs must be unique")
         for term in self.objective:
             term.check_against(self)
         for town in self.map.founded_towns:
@@ -289,6 +308,8 @@ class TaskSpec(BaseModel):
                 "game_speed_percent": self.rules.game_speed_percent,
                 "clock": self.rules.clock,
                 **({"max_loan": self.rules.max_loan} if self.rules.max_loan is not None else {}),
+                **({"infrastructure_maintenance": self.rules.infrastructure_maintenance}
+                   if self.rules.infrastructure_maintenance is not None else {}),
             },
             "monitor": monitor_plan(self.objective, self.cargo_table()),
             "cargo_table": self.cargo_table(),

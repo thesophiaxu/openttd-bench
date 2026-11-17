@@ -94,6 +94,26 @@ Meter.CompanyRemoved <- function(company) {
     }
 }
 
+Meter.Maintenance <- function(company) {
+    local categories = {
+        rail = GSInfrastructure.INFRASTRUCTURE_RAIL,
+        signals = GSInfrastructure.INFRASTRUCTURE_SIGNALS,
+        road = GSInfrastructure.INFRASTRUCTURE_ROAD,
+        canal = GSInfrastructure.INFRASTRUCTURE_CANAL,
+        station = GSInfrastructure.INFRASTRUCTURE_STATION,
+        airport = GSInfrastructure.INFRASTRUCTURE_AIRPORT,
+    };
+    local monthly = {};
+    local total = 0;
+    foreach (name, category in categories) {
+        local cost = GSInfrastructure.GetMonthlyInfrastructureCosts(company, category);
+        monthly[name] <- cost;
+        total += cost;
+    }
+    return { enabled = GSGameSettings.GetValue("economy.infrastructure_maintenance") != 0,
+             monthly = monthly, monthly_total = total };
+}
+
 Meter.CompanyState <- function(company) {
     local mode = GSCompanyMode(company);
     local now = GSDate.GetCurrentDate();
@@ -133,6 +153,7 @@ Meter.CompanyState <- function(company) {
         company_value = GSCompany.GetQuarterlyCompanyValue(company, GSCompany.CURRENT_QUARTER),
         performance = GSCompany.GetQuarterlyPerformanceRating(company, GSCompany.CURRENT_QUARTER),
         quarterly = quarterly,
+        infrastructure_maintenance = Meter.Maintenance(company),
         operating_profit = accounting.operating_profit,
         accounting = accounting,
         vehicles = vehicles,

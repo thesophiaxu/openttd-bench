@@ -109,3 +109,48 @@ listens on the tailnet address for the served port, and Node's default `::` bind
 CC0-1.0.
 
 OpenTTD, OpenGFX, OpenSFX, RailwAI and AAAHogEx are downloaded at build time under their own licenses (mostly GPL).
+### Optional FIRS economies and infrastructure maintenance
+
+The mixed real-time experiment accepts opt-in parameters (omitted values preserve
+historical vanilla worlds and hashes):
+
+```toml
+[env.taskset.params]
+infrastructure_maintenance = true
+
+[env.taskset.params.firs]
+version = "5.2.0"
+economy = "temperate_basic"
+```
+
+Pinned FIRS 5.2.0 profiles: `temperate_basic`, `arctic_basic`, `tropic_basic`,
+`steeltown`, `in_a_hot_country`. These select FIRS economies, not map climates;
+the mixed duel remains on its temperate map. Unknown versions/economies fail closed.
+The pinned ECS & FIRS vehicle compatibility set is loaded after FIRS so stock
+vehicles can haul the new cargos (including universal wagon/truck options).
+Archives and extracted GRFs are SHA-256 verified; exact GRF IDs, content MD5s,
+parameters and engine-observed cargo tables are recorded in each world.
+
+FIRS worlds explicitly use **manual cargo distribution**, not CargoDist. The prompt,
+Python cargo constants, client docs and delivery monitors use the selected economy's
+cargo IDs; startup fails if the running engine disagrees. `rail.engines` and
+`road.engines` expose `refit_cargos` labels. Industry input/output and production
+inspection works with the new tables. Only FIRS 5.2.0 is currently qualified; adding
+another release requires pinned resources and freshly measured cargo profiles.
+
+Maintenance uses standard OpenTTD rates, no additional base-cost multipliers, with
+inflation disabled. It is an ongoing operating expense, not a construction charge.
+`inspect.company().infrastructure_maintenance` reports enabled state, monthly costs
+by category and their total for your company (hidden for rivals). Costs grow with
+the infrastructure built; there is no fixed per-company surcharge.
+
+Config: `configs/prime/oauth-sol61-vs-hogex-firs-maintenance-075x-s101-20261117.toml`.
+Offline qualification (fresh worlds, no model inference):
+
+```sh
+.venv/bin/python scripts/verify_firs_profiles.py --install PATH_TO_OPENTTD_INSTALL \
+  --out outputs/firs-qualification
+```
+
+This branch is based on pre-CargoDist `main`; its Codex code-mode companion and
+missing-scenario import fixes are independent runtime repairs, not CargoDist features.

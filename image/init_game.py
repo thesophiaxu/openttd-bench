@@ -178,7 +178,7 @@ town_council_tolerance = 0
 
 [economy]
 inflation = false
-infrastructure_maintenance = false
+infrastructure_maintenance = {str(world["rules"].get("infrastructure_maintenance", False)).lower()}
 allow_town_roads = true
 
 [company]
@@ -218,6 +218,13 @@ script_max_memory_megabytes = 2048
 [game_scripts]
 LLMEval = log_level=1
 """
+    if world.get("newgrfs"):
+        cfg += "\n[newgrf]\n" + "\n".join(
+            f"{g['grf_path']} = " + " ".join(str(p) for p in g["parameters"])
+            for g in world["newgrfs"]
+        ) + "\n"
+        # Fresh manual-distribution industrial games: no CargoDist features enabled.
+        cfg += "\n[linkgraph]\ndistribution_pax = 0\ndistribution_mail = 0\ndistribution_armoured = 0\ndistribution_default = 0\n"
     paths.run.mkdir(parents=True, exist_ok=True)
     path = paths.run / "openttd.cfg"
     path.write_text(cfg)
@@ -391,6 +398,22 @@ def verify_cargo_table(world: dict[str, Any], reply: dict[str, Any]) -> None:
     log(f"cargo table verified ({len(runtime)} cargos)")
 
 
+def verify_economy_settings(admin: Admin, world: dict[str, Any]) -> None:
+    checks = {}
+    if "infrastructure_maintenance" in world["rules"]:
+        checks["economy.infrastructure_maintenance"] = world["rules"]["infrastructure_maintenance"]
+    if world.get("newgrfs"):
+        checks.update({f"linkgraph.distribution_{kind}": 0 for kind in ("pax", "mail", "armoured", "default")})
+    for setting, expected in checks.items():
+        output = " ".join(admin.rcon(f"setting {setting}"))
+        match = re.search(r"\bis\s+['\"]([^'\"\s]+)", output, re.IGNORECASE)
+        value = match.group(1).lower() if match else ""
+        allowed = {"on", "true", "1"} if expected is True else {"off", "false", "0"} if expected is False else {str(expected)}
+        if value not in allowed:
+            raise SystemExit(f"economy setting mismatch: {setting} wanted {expected}, got {output!r}")
+        log(f"economy setting verified: {setting}={value}")
+
+
 def found_towns(admin: Admin, world: dict[str, Any]) -> None:
     towns = world["map"].get("founded_towns") or []
     if not towns:
@@ -528,6 +551,10 @@ def main() -> None:
         no_loans = world["rules"].get("max_loan") == 0
         fetch_content.install_hogex(paths.cache, paths.install, no_loans=no_loans)
         log("installed pinned AAAHogEx v115" + (" with zero-loan inflation guard" if no_loans else ""))
+    if world.get("newgrfs"):
+        import fetch_content
+        fetch_content.install_newgrfs(paths.cache, paths.install, world["newgrfs"])
+        log("verified pinned NewGRFs: " + ", ".join(g["name"] for g in world["newgrfs"]))
     patched = patch_speed(paths, percent)
     # Nobody joins the game port: the password (never handed out) keeps agents from joining
     # as a network client and reading the whole map, rivals' finances and orders included.
@@ -544,6 +571,7 @@ def main() -> None:
         reply = configure_gamescript(admin)
         log(f"GameScript configured: {len(reply.get('registry', []))} commands")
         verify_cargo_table(world, reply)
+        verify_economy_settings(admin, world)
         found_towns(admin, world)
         seat_companies(admin, world)
         for hook in world.get("lifecycle", []):

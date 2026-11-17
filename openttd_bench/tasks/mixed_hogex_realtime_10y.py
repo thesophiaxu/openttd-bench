@@ -24,6 +24,7 @@ from __future__ import annotations
 
 from typing import Literal
 
+from openttd_bench.industry_sets import FIRSConfig
 from openttd_bench.task_spec import CompanySpec, MapSpec, Mode, Rules, TaskSpec
 from openttd_bench.tasks.tasks_shared import cargo_table, profit_rank_objective
 
@@ -46,6 +47,8 @@ def spec(
     allowed_modes: list[Mode] | None = None,
     game_speed_percent: int = 75,
     prompt: Literal["v1", "v2"] = "v2",
+    firs: dict | None = None,
+    infrastructure_maintenance: bool | None = None,
 ) -> TaskSpec:
     """The seats take slots in founding order: LLM companies first, then HogEx."""
     if llm_seats < 1 or llm_seats + hogex_seats not in NUMBERS or llm_seats + hogex_seats < 2:
@@ -55,10 +58,33 @@ def spec(
     if allowed_modes is not None and set(allowed_modes) != RAIL_ROAD:
         raise ValueError(f"the prompt says rail and road; allowed_modes={sorted(allowed_modes)} would contradict it")
     rules = Rules(duration_years=10, game_speed_percent=game_speed_percent, clock="realtime",
-                  max_loan=None if loans else 0, allowed_modes=set(RAIL_ROAD))
+                  max_loan=None if loans else 0, allowed_modes=set(RAIL_ROAD),
+                  infrastructure_maintenance=infrastructure_maintenance)
     funding = {} if starting_cash is None else {"starting_cash": starting_cash, "starting_loan": 0}
     players = [f"Player {i + 1}" for i in range(llm_seats)]
     text = prompt_for(prompt, llm_seats, hogex_seats, starting_cash, loans, game_speed_percent)
+    industry_set = FIRSConfig.model_validate(firs) if firs is not None else None
+    if industry_set is not None:
+        # Replace the entire vanilla cargo block, including ids, in both prompt versions.
+        start = text.index("- Cargo ids for this map")
+        end = text.index("\nGAMEPLAY NOTES", start)
+        cargo_text = "- Cargo ids for this FIRS economy (use `g.cargo.<LABEL>` in Python):\n" + "\n".join(
+            f"  {r.label} (id {r.id}): {r.name}" for r in industry_set.cargos())
+        text = text[:start] + cargo_text + "\n" + text[end:]
+        text += (
+            f"\nINDUSTRY SET: FIRS {industry_set.version}, {industry_set.economy.replace('_', ' ').title()}.\n"
+            "Cargo distribution is MANUAL: no passenger destinations or automatic transfers.\n"
+            "The ECS & FIRS vehicle compatibility set enables stock vehicle refits for these cargos.\n"
+            "Inspect industry inputs/outputs and last-month production; do not assume vanilla recipes.\n"
+            "Some industries increase output when supplied regularly or with multiple inputs.\n"
+            "Use rail.engines/road.engines refit_cargos to choose compatible vehicles; refit stopped in a depot.\n"
+            "Use explicit transfer + no_load orders only for intentional feeder services.\n"
+        )
+    if infrastructure_maintenance is not None:
+        text += ("\nINFRASTRUCTURE MAINTENANCE: " + ("ON at standard OpenTTD rates; infrastructure has recurring "
+                 "property costs, included in operating expenses. Inflation is off. "
+                 "inspect.company().infrastructure_maintenance reports the current monthly bill.\n" if infrastructure_maintenance
+                 else "OFF.\n"))
     companies = [
         CompanySpec(seat="llm", name=player, harness_model=model, prompt=text.replace("{player}", player), **funding)
         for player in players
@@ -74,7 +100,8 @@ def spec(
         companies=companies,
         rules=rules,
         objective=profit_rank_objective(),
-        cargos=cargo_table("temperate"),
+        cargos=industry_set.cargos() if industry_set is not None else cargo_table("temperate"),
+        newgrfs=industry_set.newgrfs() if industry_set is not None else [],
     )
 
 

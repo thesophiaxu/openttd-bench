@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-OWN_ONLY_COMPANY_FIELDS = ("cash", "loan", "vehicles_with_orders")
+OWN_ONLY_COMPANY_FIELDS = ("cash", "loan", "vehicles_with_orders", "infrastructure_maintenance")
 
 
 class NotVisible(PermissionError):

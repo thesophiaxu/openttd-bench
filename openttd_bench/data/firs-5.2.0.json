@@ -1,0 +1,909 @@
+{
+  "temperate_basic": {
+    "parameter": 0,
+    "cargos": [
+      {
+        "id": 0,
+        "label": "BEER",
+        "name": "Alcohol",
+        "town_cargo": false
+      },
+      {
+        "id": 1,
+        "label": "CHEM",
+        "name": "Chemicals",
+        "town_cargo": false
+      },
+      {
+        "id": 2,
+        "label": "COAL",
+        "name": "Coal",
+        "town_cargo": false
+      },
+      {
+        "id": 3,
+        "label": "ENSP",
+        "name": "Engineering Supplies",
+        "town_cargo": false
+      },
+      {
+        "id": 4,
+        "label": "FMSP",
+        "name": "Farm Supplies",
+        "town_cargo": false
+      },
+      {
+        "id": 5,
+        "label": "FISH",
+        "name": "Fish",
+        "town_cargo": false
+      },
+      {
+        "id": 6,
+        "label": "FRUT",
+        "name": "Fruit",
+        "town_cargo": false
+      },
+      {
+        "id": 7,
+        "label": "GOOD",
+        "name": "Goods",
+        "town_cargo": false
+      },
+      {
+        "id": 8,
+        "label": "IORE",
+        "name": "Iron Ore",
+        "town_cargo": false
+      },
+      {
+        "id": 9,
+        "label": "FOOD",
+        "name": "Food",
+        "town_cargo": false
+      },
+      {
+        "id": 10,
+        "label": "KAOL",
+        "name": "China Clay",
+        "town_cargo": false
+      },
+      {
+        "id": 11,
+        "label": "LVST",
+        "name": "Livestock",
+        "town_cargo": false
+      },
+      {
+        "id": 12,
+        "label": "MAIL",
+        "name": "Mail",
+        "town_cargo": true
+      },
+      {
+        "id": 13,
+        "label": "MILK",
+        "name": "Milk",
+        "town_cargo": false
+      },
+      {
+        "id": 14,
+        "label": "PASS",
+        "name": "Passengers",
+        "town_cargo": true
+      },
+      {
+        "id": 15,
+        "label": "SAND",
+        "name": "Sand",
+        "town_cargo": false
+      },
+      {
+        "id": 16,
+        "label": "SCMT",
+        "name": "Scrap Metal",
+        "town_cargo": false
+      },
+      {
+        "id": 17,
+        "label": "STEL",
+        "name": "Steel",
+        "town_cargo": false
+      }
+    ]
+  },
+  "arctic_basic": {
+    "parameter": 1,
+    "cargos": [
+      {
+        "id": 0,
+        "label": "NH3_",
+        "name": "Ammonia",
+        "town_cargo": false
+      },
+      {
+        "id": 1,
+        "label": "ENSP",
+        "name": "Engineering Supplies",
+        "town_cargo": false
+      },
+      {
+        "id": 2,
+        "label": "BOOM",
+        "name": "Explosives",
+        "town_cargo": false
+      },
+      {
+        "id": 3,
+        "label": "FMSP",
+        "name": "Farm Supplies",
+        "town_cargo": false
+      },
+      {
+        "id": 4,
+        "label": "FERT",
+        "name": "Fertiliser",
+        "town_cargo": false
+      },
+      {
+        "id": 5,
+        "label": "FISH",
+        "name": "Fish",
+        "town_cargo": false
+      },
+      {
+        "id": 6,
+        "label": "FOOD",
+        "name": "Food",
+        "town_cargo": false
+      },
+      {
+        "id": 7,
+        "label": "KAOL",
+        "name": "China Clay",
+        "town_cargo": false
+      },
+      {
+        "id": 8,
+        "label": "WOOD",
+        "name": "Logs",
+        "town_cargo": false
+      },
+      {
+        "id": 9,
+        "label": "MAIL",
+        "name": "Mail",
+        "town_cargo": true
+      },
+      {
+        "id": 10,
+        "label": "PAPR",
+        "name": "Paper",
+        "town_cargo": false
+      },
+      {
+        "id": 11,
+        "label": "PASS",
+        "name": "Passengers",
+        "town_cargo": true
+      },
+      {
+        "id": 12,
+        "label": "PEAT",
+        "name": "Peat",
+        "town_cargo": false
+      },
+      {
+        "id": 13,
+        "label": "PHOS",
+        "name": "Phosphate",
+        "town_cargo": false
+      },
+      {
+        "id": 14,
+        "label": "POTA",
+        "name": "Potash",
+        "town_cargo": false
+      },
+      {
+        "id": 15,
+        "label": "PORE",
+        "name": "Pyrite Ore",
+        "town_cargo": false
+      },
+      {
+        "id": 16,
+        "label": "SULP",
+        "name": "Sulphur",
+        "town_cargo": false
+      },
+      {
+        "id": 17,
+        "label": "WDPR",
+        "name": "Timber",
+        "town_cargo": false
+      },
+      {
+        "id": 18,
+        "label": "ZINC",
+        "name": "Zinc",
+        "town_cargo": false
+      }
+    ]
+  },
+  "tropic_basic": {
+    "parameter": 2,
+    "cargos": [
+      {
+        "id": 0,
+        "label": "BEER",
+        "name": "Alcohol",
+        "town_cargo": false
+      },
+      {
+        "id": 1,
+        "label": "BEAN",
+        "name": "Beans",
+        "town_cargo": false
+      },
+      {
+        "id": 2,
+        "label": "CHEM",
+        "name": "Chemicals",
+        "town_cargo": false
+      },
+      {
+        "id": 3,
+        "label": "JAVA",
+        "name": "Coffee",
+        "town_cargo": false
+      },
+      {
+        "id": 4,
+        "label": "COPR",
+        "name": "Copper",
+        "town_cargo": false
+      },
+      {
+        "id": 5,
+        "label": "CORE",
+        "name": "Copper Ore",
+        "town_cargo": false
+      },
+      {
+        "id": 6,
+        "label": "ENSP",
+        "name": "Engineering Supplies",
+        "town_cargo": false
+      },
+      {
+        "id": 7,
+        "label": "FMSP",
+        "name": "Farm Supplies",
+        "town_cargo": false
+      },
+      {
+        "id": 8,
+        "label": "FISH",
+        "name": "Fish",
+        "town_cargo": false
+      },
+      {
+        "id": 9,
+        "label": "FOOD",
+        "name": "Food",
+        "town_cargo": false
+      },
+      {
+        "id": 10,
+        "label": "FRUT",
+        "name": "Fruit",
+        "town_cargo": false
+      },
+      {
+        "id": 11,
+        "label": "GOOD",
+        "name": "Goods",
+        "town_cargo": false
+      },
+      {
+        "id": 12,
+        "label": "GRAI",
+        "name": "Grain",
+        "town_cargo": false
+      },
+      {
+        "id": 13,
+        "label": "LVST",
+        "name": "Livestock",
+        "town_cargo": false
+      },
+      {
+        "id": 14,
+        "label": "MAIL",
+        "name": "Mail",
+        "town_cargo": true
+      },
+      {
+        "id": 15,
+        "label": "NITR",
+        "name": "Nitrates",
+        "town_cargo": false
+      },
+      {
+        "id": 16,
+        "label": "OIL_",
+        "name": "Oil",
+        "town_cargo": false
+      },
+      {
+        "id": 17,
+        "label": "PASS",
+        "name": "Passengers",
+        "town_cargo": true
+      },
+      {
+        "id": 18,
+        "label": "WOOL",
+        "name": "Wool",
+        "town_cargo": false
+      }
+    ]
+  },
+  "steeltown": {
+    "parameter": 3,
+    "cargos": [
+      {
+        "id": 0,
+        "label": "ACID",
+        "name": "Acid",
+        "town_cargo": false
+      },
+      {
+        "id": 1,
+        "label": "GRVL",
+        "name": "Aggregates",
+        "town_cargo": false
+      },
+      {
+        "id": 2,
+        "label": "ALUM",
+        "name": "Aluminium",
+        "town_cargo": false
+      },
+      {
+        "id": 3,
+        "label": "CBLK",
+        "name": "Carbon Black",
+        "town_cargo": false
+      },
+      {
+        "id": 4,
+        "label": "CSTI",
+        "name": "Cast Iron",
+        "town_cargo": false
+      },
+      {
+        "id": 5,
+        "label": "CMNT",
+        "name": "Cement",
+        "town_cargo": false
+      },
+      {
+        "id": 6,
+        "label": "FOOD",
+        "name": "Food",
+        "town_cargo": false
+      },
+      {
+        "id": 7,
+        "label": "CHLO",
+        "name": "Chlorine",
+        "town_cargo": false
+      },
+      {
+        "id": 8,
+        "label": "SOAP",
+        "name": "Cleaning Agents",
+        "town_cargo": false
+      },
+      {
+        "id": 9,
+        "label": "COAL",
+        "name": "Coal",
+        "town_cargo": false
+      },
+      {
+        "id": 10,
+        "label": "CTAR",
+        "name": "Coal Tar",
+        "town_cargo": false
+      },
+      {
+        "id": 11,
+        "label": "COKE",
+        "name": "Coke",
+        "town_cargo": false
+      },
+      {
+        "id": 12,
+        "label": "CCPR",
+        "name": "Concrete Products",
+        "town_cargo": false
+      },
+      {
+        "id": 13,
+        "label": "POWR",
+        "name": "Electrical Parts",
+        "town_cargo": false
+      },
+      {
+        "id": 14,
+        "label": "ENSP",
+        "name": "Engineering Supplies",
+        "town_cargo": false
+      },
+      {
+        "id": 15,
+        "label": "FMSP",
+        "name": "Farm Supplies",
+        "town_cargo": false
+      },
+      {
+        "id": 16,
+        "label": "FEAL",
+        "name": "Ferroalloys",
+        "town_cargo": false
+      },
+      {
+        "id": 17,
+        "label": "FOCA",
+        "name": "Forgings & Castings",
+        "town_cargo": false
+      },
+      {
+        "id": 18,
+        "label": "GLAS",
+        "name": "Glass",
+        "town_cargo": false
+      },
+      {
+        "id": 19,
+        "label": "GOOD",
+        "name": "Goods",
+        "town_cargo": false
+      },
+      {
+        "id": 20,
+        "label": "HWAR",
+        "name": "Hardware",
+        "town_cargo": false
+      },
+      {
+        "id": 21,
+        "label": "IORE",
+        "name": "Iron Ore",
+        "town_cargo": false
+      },
+      {
+        "id": 22,
+        "label": "LIME",
+        "name": "Limestone",
+        "town_cargo": false
+      },
+      {
+        "id": 23,
+        "label": "LYE_",
+        "name": "Sodium Hydroxide",
+        "town_cargo": false
+      },
+      {
+        "id": 24,
+        "label": "MAIL",
+        "name": "Mail",
+        "town_cargo": true
+      },
+      {
+        "id": 25,
+        "label": "N7__",
+        "name": "Nitrogen",
+        "town_cargo": false
+      },
+      {
+        "id": 26,
+        "label": "O2__",
+        "name": "Oxygen",
+        "town_cargo": false
+      },
+      {
+        "id": 27,
+        "label": "COAT",
+        "name": "Paints & Coatings",
+        "town_cargo": false
+      },
+      {
+        "id": 28,
+        "label": "PASS",
+        "name": "Passengers",
+        "town_cargo": true
+      },
+      {
+        "id": 29,
+        "label": "IRON",
+        "name": "Pig Iron",
+        "town_cargo": false
+      },
+      {
+        "id": 30,
+        "label": "POTA",
+        "name": "Potash",
+        "town_cargo": false
+      },
+      {
+        "id": 31,
+        "label": "PPWK",
+        "name": "Storage Tanks & Pipework",
+        "town_cargo": false
+      },
+      {
+        "id": 32,
+        "label": "PLNT",
+        "name": "Plant & Machinery",
+        "town_cargo": false
+      },
+      {
+        "id": 33,
+        "label": "PUMP",
+        "name": "Pumps & Valves",
+        "town_cargo": false
+      },
+      {
+        "id": 34,
+        "label": "QLME",
+        "name": "Quicklime",
+        "town_cargo": false
+      },
+      {
+        "id": 35,
+        "label": "RBAR",
+        "name": "Rebar",
+        "town_cargo": false
+      },
+      {
+        "id": 36,
+        "label": "RUBR",
+        "name": "Rubber",
+        "town_cargo": false
+      },
+      {
+        "id": 37,
+        "label": "SALT",
+        "name": "Salt",
+        "town_cargo": false
+      },
+      {
+        "id": 38,
+        "label": "SAND",
+        "name": "Sand",
+        "town_cargo": false
+      },
+      {
+        "id": 39,
+        "label": "SCMT",
+        "name": "Scrap Metal",
+        "town_cargo": false
+      },
+      {
+        "id": 40,
+        "label": "SEAL",
+        "name": "Seals, Hoses & Belts",
+        "town_cargo": false
+      },
+      {
+        "id": 41,
+        "label": "SLAG",
+        "name": "Slag",
+        "town_cargo": false
+      },
+      {
+        "id": 42,
+        "label": "SASH",
+        "name": "Soda Ash",
+        "town_cargo": false
+      },
+      {
+        "id": 43,
+        "label": "STBL",
+        "name": "Billets & Blooms",
+        "town_cargo": false
+      },
+      {
+        "id": 44,
+        "label": "STIG",
+        "name": "Steel Ingots",
+        "town_cargo": false
+      },
+      {
+        "id": 45,
+        "label": "STBR",
+        "name": "Merchant Bar",
+        "town_cargo": false
+      },
+      {
+        "id": 46,
+        "label": "STPP",
+        "name": "Steel Pipe",
+        "town_cargo": false
+      },
+      {
+        "id": 47,
+        "label": "STPL",
+        "name": "Steel Plate",
+        "town_cargo": false
+      },
+      {
+        "id": 48,
+        "label": "STSH",
+        "name": "Steel Sheet & Strip",
+        "town_cargo": false
+      },
+      {
+        "id": 49,
+        "label": "STSL",
+        "name": "Steel Slab",
+        "town_cargo": false
+      },
+      {
+        "id": 50,
+        "label": "STTB",
+        "name": "Steel Tube",
+        "town_cargo": false
+      },
+      {
+        "id": 51,
+        "label": "STWR",
+        "name": "Steel Wire Rod",
+        "town_cargo": false
+      },
+      {
+        "id": 52,
+        "label": "STSW",
+        "name": "Structural Steel",
+        "town_cargo": false
+      },
+      {
+        "id": 53,
+        "label": "SULP",
+        "name": "Sulphur",
+        "town_cargo": false
+      },
+      {
+        "id": 54,
+        "label": "TYCO",
+        "name": "Tyre Cord",
+        "town_cargo": false
+      },
+      {
+        "id": 55,
+        "label": "TYRE",
+        "name": "Tyres",
+        "town_cargo": false
+      },
+      {
+        "id": 56,
+        "label": "VEHI",
+        "name": "Vehicles",
+        "town_cargo": false
+      },
+      {
+        "id": 57,
+        "label": "VBOD",
+        "name": "Vehicle Bodies",
+        "town_cargo": false
+      },
+      {
+        "id": 58,
+        "label": "VENG",
+        "name": "Engines & Driveline",
+        "town_cargo": false
+      },
+      {
+        "id": 59,
+        "label": "VPTS",
+        "name": "Vehicle Parts",
+        "town_cargo": false
+      },
+      {
+        "id": 60,
+        "label": "WELD",
+        "name": "Welding Consumables",
+        "town_cargo": false
+      },
+      {
+        "id": 61,
+        "label": "ZINC",
+        "name": "Zinc",
+        "town_cargo": false
+      }
+    ]
+  },
+  "in_a_hot_country": {
+    "parameter": 4,
+    "cargos": [
+      {
+        "id": 0,
+        "label": "GRVL",
+        "name": "Aggregates",
+        "town_cargo": false
+      },
+      {
+        "id": 1,
+        "label": "BEER",
+        "name": "Alcohol",
+        "town_cargo": false
+      },
+      {
+        "id": 2,
+        "label": "BDMT",
+        "name": "Building Materials",
+        "town_cargo": false
+      },
+      {
+        "id": 3,
+        "label": "CASS",
+        "name": "Cassava",
+        "town_cargo": false
+      },
+      {
+        "id": 4,
+        "label": "CHEM",
+        "name": "Chemicals",
+        "town_cargo": false
+      },
+      {
+        "id": 5,
+        "label": "CLAY",
+        "name": "Clay",
+        "town_cargo": false
+      },
+      {
+        "id": 6,
+        "label": "JAVA",
+        "name": "Coffee",
+        "town_cargo": false
+      },
+      {
+        "id": 7,
+        "label": "COPR",
+        "name": "Copper",
+        "town_cargo": false
+      },
+      {
+        "id": 8,
+        "label": "CORE",
+        "name": "Copper Ore",
+        "town_cargo": false
+      },
+      {
+        "id": 9,
+        "label": "DIAM",
+        "name": "Diamonds",
+        "town_cargo": false
+      },
+      {
+        "id": 10,
+        "label": "EOIL",
+        "name": "Edible Oil",
+        "town_cargo": false
+      },
+      {
+        "id": 11,
+        "label": "ENSP",
+        "name": "Engineering Supplies",
+        "town_cargo": false
+      },
+      {
+        "id": 12,
+        "label": "FMSP",
+        "name": "Farm Supplies",
+        "town_cargo": false
+      },
+      {
+        "id": 13,
+        "label": "FOOD",
+        "name": "Food",
+        "town_cargo": false
+      },
+      {
+        "id": 14,
+        "label": "FRUT",
+        "name": "Fruit",
+        "town_cargo": false
+      },
+      {
+        "id": 15,
+        "label": "GOOD",
+        "name": "Goods",
+        "town_cargo": false
+      },
+      {
+        "id": 16,
+        "label": "LVST",
+        "name": "Livestock",
+        "town_cargo": false
+      },
+      {
+        "id": 17,
+        "label": "WOOD",
+        "name": "Logs",
+        "town_cargo": false
+      },
+      {
+        "id": 18,
+        "label": "MAIL",
+        "name": "Mail",
+        "town_cargo": true
+      },
+      {
+        "id": 19,
+        "label": "MAIZ",
+        "name": "Corn",
+        "town_cargo": false
+      },
+      {
+        "id": 20,
+        "label": "MNO2",
+        "name": "Manganese",
+        "town_cargo": false
+      },
+      {
+        "id": 21,
+        "label": "NUTS",
+        "name": "Nuts",
+        "town_cargo": false
+      },
+      {
+        "id": 22,
+        "label": "OIL_",
+        "name": "Oil",
+        "town_cargo": false
+      },
+      {
+        "id": 23,
+        "label": "PASS",
+        "name": "Passengers",
+        "town_cargo": true
+      },
+      {
+        "id": 24,
+        "label": "PETR",
+        "name": "Petroleum Fuels",
+        "town_cargo": false
+      },
+      {
+        "id": 25,
+        "label": "PHOS",
+        "name": "Phosphate",
+        "town_cargo": false
+      },
+      {
+        "id": 26,
+        "label": "RUBR",
+        "name": "Rubber",
+        "town_cargo": false
+      },
+      {
+        "id": 27,
+        "label": "SAND",
+        "name": "Sand",
+        "town_cargo": false
+      },
+      {
+        "id": 28,
+        "label": "WDPR",
+        "name": "Timber",
+        "town_cargo": false
+      }
+    ]
+  }
+}
