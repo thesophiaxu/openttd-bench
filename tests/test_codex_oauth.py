@@ -45,3 +45,16 @@ def test_native_export_verified_against_original_file(tmp_path):
     source.write_text('{"type":"changed"}\n')
     with pytest.raises(VerificationError):
         verify_native_sources(doc, tmp_path)
+
+
+def test_codex_01621_installs_matching_code_mode_host_before_ready():
+    from codex_cli.code_mode import HOST_INSTALL, HOST_SHA256, HOST_URL
+    from codex_cli.harness import INSTALL
+    assert '/rust-v0.162.1/' in HOST_URL
+    assert len(HOST_SHA256) == 64 and HOST_SHA256 in HOST_INSTALL
+    assert 'hashlib.sha256(data).hexdigest()' in HOST_INSTALL
+    assert 'archive.extractfile(' in HOST_INSTALL and 'extractall' not in HOST_INSTALL
+    assert 'platform.machine()' in HOST_INSTALL
+    assert INSTALL.index('checksum mismatch') < INSTALL.index('echo "$CODEX_CLI_VERSION"')
+    assert 'CODEX_INSTALL_PREFIX=/opt/codex-cli' in INSTALL
+    assert 'codex-code-mode-host ]; then exit 0' in INSTALL

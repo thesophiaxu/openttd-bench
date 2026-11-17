@@ -26,6 +26,8 @@ def ensure_codex(version: str, log) -> Path:
             subprocess.run(["npm", "install", "--prefix", str(prefix), "--ignore-scripts",
                             "--no-audit", "--no-fund", "--omit=dev", f"@openai/codex@{version}"],
                            stdout=log, stderr=subprocess.STDOUT, check=True, timeout=180)
+        from codex_cli.code_mode import ensure_code_mode_host
+        ensure_code_mode_host(prefix, version)
         actual = subprocess.check_output([str(binary), "--version"], text=True, timeout=20).strip()
         if actual != f"codex-cli {version}":
             raise RuntimeError(f"Codex binary version mismatch: {actual!r}")

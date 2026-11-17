@@ -23,6 +23,7 @@ from verifiers.v1.harnesses.node import NODE_BIN_DIR, ensure_node
 from openttd_seat import SeatConfig, SeatHarness, SeatPaths
 from openttd_seat.store import codex_session_summary
 from openttd_seat.seat import CAPTURE_TIMEOUT
+from codex_cli.code_mode import HOST_INSTALL
 from codex_cli.harvest import EXEC_LOG, harvest
 
 CODEX_DIR = "/opt/codex-cli"
@@ -32,9 +33,13 @@ INSTALL = f"""\
 set -e
 export PATH="{NODE_BIN_DIR}:$PATH"
 mkdir -p {CODEX_DIR}
-if [ -f {CODEX_DIR}/.ready ] && [ "$(cat {CODEX_DIR}/.ready)" = "$CODEX_CLI_VERSION" ]; then exit 0; fi
+if [ -f {CODEX_DIR}/.ready ] && [ "$(cat {CODEX_DIR}/.ready)" = "$CODEX_CLI_VERSION" ]; then
+  if [ "$CODEX_CLI_VERSION" != "0.162.1" ] || [ -x {CODEX_DIR}/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex-code-mode-host ]; then exit 0; fi
+fi
 rm -f {CODEX_DIR}/.ready
 npm install --prefix {CODEX_DIR} --ignore-scripts --no-audit --no-fund --omit=dev "@openai/codex@$CODEX_CLI_VERSION" >/dev/null
+export CODEX_INSTALL_PREFIX={CODEX_DIR}
+{HOST_INSTALL}
 echo "$CODEX_CLI_VERSION" > {CODEX_DIR}/.ready
 """
 
