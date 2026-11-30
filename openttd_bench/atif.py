@@ -70,7 +70,7 @@ def usage_metrics(usage: dict) -> dict:
     result = {"extra": {"usage": usage}}
     for dest, keys in {"prompt_tokens": ("prompt_tokens", "input_tokens"),
                        "completion_tokens": ("completion_tokens", "output_tokens"),
-                       "cached_tokens": ("cached_input_tokens",)}.items():
+                       "cached_tokens": ("cached_input_tokens", "cache_read_tokens")}.items():
         for key in keys:
             if key in usage:
                 result[dest] = usage[key]
@@ -388,6 +388,15 @@ def convert_run(run: Path, codex_dirs: list[Path] | None = None) -> dict:
                 doc["extra"]["source"].update(path=str(file.relative_to(run)), line=line_number)
                 session = trace.get("info", {}).get("harness_session", {})
                 harvest = session.get("harvested_to")
+                if trace.get('agent', {}).get('config', {}).get('harness', {}).get('id') == 'antigravity':
+                    from openttd_bench.antigravity import native_trajectory
+                    capture = session.get('native_capture_to')
+                    if not capture:
+                        raise ValueError(f'Missing Antigravity native capture for {trace["id"]}')
+                    directory = Path(capture).resolve()
+                    if not directory.is_relative_to(run) or not directory.is_dir():
+                        raise ValueError('Antigravity native capture must be run-local')
+                    doc = native_trajectory(directory, doc)
                 is_codex = trace.get("agent", {}).get("config", {}).get("harness", {}).get("id") in ("codex-cli", "codex_cli")
                 if harvest or is_codex:
                     directory = resolve_harvest(harvest, run) if harvest else run / "raw" / "codex" / trace["id"]

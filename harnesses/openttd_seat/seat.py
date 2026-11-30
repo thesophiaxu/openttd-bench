@@ -79,9 +79,13 @@ class SeatHarness(Harness[ConfigT], Generic[ConfigT]):
         # Do not copy model credentials into trace diagnostics, even if a CLI echoes them.
         secrets = [secret, *(v for k, v in env.items() if any(s in k.upper() for s in ("KEY", "TOKEN", "SECRET")))]
         for path, content in files.items():
-            if path.endswith("/auth.json"):
+            if path.endswith(("/auth.json", "/.credentials.json", "/antigravity-oauth-token")):
                 auth = json.loads(content)
-                secrets.extend(v for v in (auth.get("tokens") or {}).values() if isinstance(v, str))
+                if path.endswith('/antigravity-oauth-token') and auth.get('id_token_email'):
+                    secrets.append(auth['id_token_email'])
+                for store in (auth.get("tokens") or {}, auth.get("claudeAiOauth") or {}, auth.get('token') or {}):
+                    secrets.extend(v for k, v in store.items()
+                                   if isinstance(v, str) and ("token" in k.lower() or k == "account_id"))
         output = result.stdout or ""
         for value in sorted(filter(None, secrets), key=len, reverse=True):
             output = output.replace(value, "[REDACTED]")

@@ -85,7 +85,7 @@ def _allowed(name: str) -> bool:
     )
 
 
-def publish(data: bytes, base: Path, trace_id: str) -> str:
+def publish(data: bytes, base: Path, trace_id: str, *, allowed=_allowed) -> str:
     """Validate every tar member and atomically publish a complete trace directory."""
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,199}", trace_id):
         raise ValueError("invalid trace identity")
@@ -102,7 +102,7 @@ def publish(data: bytes, base: Path, trace_id: str) -> str:
         total = 0
         with tarfile.open(fileobj=BytesIO(data), mode="r:") as tar:
             for member in tar:
-                if (not member.isfile() or not _allowed(member.name) or member.name in seen
+                if (not member.isfile() or not allowed(member.name) or member.name in seen
                         or member.size < 0 or member.size > MAX_FILE_BYTES):
                     raise ValueError("unsafe archive member")
                 seen.add(member.name)
@@ -126,20 +126,20 @@ def publish(data: bytes, base: Path, trace_id: str) -> str:
     return str(dest)
 
 
-async def harvest(runtime, home: str, trace_id: str, base: Path) -> str:
+async def harvest(runtime, home: str, trace_id: str, base: Path, *, capture=CAPTURE, allowed=_allowed) -> str:
     # Trace identity never becomes a VM shell argument or a remote pathname.
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,199}", trace_id):
         raise ValueError("invalid trace identity")
     target = f"/tmp/codex-capture-{uuid.uuid4().hex}.tar"
     try:
         result = await runtime.run([
-            "python3", "-c", CAPTURE, home, target, str(MAX_FILES), str(MAX_FILE_BYTES),
+            "python3", "-c", capture, home, target, str(MAX_FILES), str(MAX_FILE_BYTES),
             str(MAX_TOTAL_BYTES), str(MAX_ARCHIVE_BYTES),
         ], {})
         if result.exit_code != 0:
             raise RuntimeError("native capture failed")
         data = await runtime.read(target, max_bytes=MAX_ARCHIVE_BYTES)
-        return publish(data, base, trace_id)
+        return publish(data, base, trace_id, allowed=allowed)
     finally:
         # Independently bounded even if the surrounding capture timeout has fired.
         try:

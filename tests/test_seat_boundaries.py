@@ -92,3 +92,25 @@ def test_one_failed_seat_leaves_the_others_playing():
 
     failures = asyncio.run(main())
     assert [str(f) for f in failures] == ["harness crashed"] and sorted(finished) == ["b", "c"]
+
+
+def test_first_retirement_receipt_cannot_be_laundered_by_later_horizon(core):
+    from scripts.finalize_ledger_episode import classify_retirements
+    first=core.retire(0)
+    assert first['first_retirement']['clock']['horizon_reached'] is False
+    core.barrier._horizon_reached=True
+    later=core.retire(0)
+    assert later['was_active'] is False and later['clock']['horizon_reached'] is True
+    assert later['first_retirement']==first['first_retirement']
+    # Fixture horizon is different from the frontier's; use the actual server horizon.
+    result=classify_retirements([{'info':{'openttd_company':0,'openttd_retired':later}}],core.barrier.horizon_year)
+    assert result['early_retirements']==[0]
+
+
+def test_correct_client_retirement_at_horizon_survives_admin_duplicate(core):
+    from scripts.finalize_ledger_episode import classify_retirements
+    core.barrier._horizon_reached=True
+    first=core.retire(0);later=core.retire(0)
+    assert first['was_active'] is True and later['was_active'] is False
+    result=classify_retirements([{'info':{'openttd_company':0,'openttd_retired':later}}],core.barrier.horizon_year)
+    assert result['verified_horizon_retirements']==[0] and not result['unverified_retirements']

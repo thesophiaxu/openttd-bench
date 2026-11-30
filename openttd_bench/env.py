@@ -72,6 +72,23 @@ async def box_api(
     return payload
 
 
+def record_retirement(
+    directory: Path, company: int, trace: vf.Trace | None, response: dict[str, Any],
+    requested: float, completed: float,
+) -> None:
+    """Persist the real retirement response, without inventing missing evidence."""
+    receipt = {**response, "requested_company": company, "requested_unix": requested,
+               "completed_unix": completed, "source": "admin_retire"}
+    if trace is not None:
+        trace.info["openttd_retired"] = receipt
+    evidence = {"company": company, "trace_id": trace.id if trace is not None else None,
+                "retirement": receipt}
+    path = directory / f"retirement-c{company}.json"
+    temp = path.with_suffix(".writing")
+    temp.write_text(json.dumps(evidence, indent=2) + "\n")
+    temp.replace(path)
+
+
 class GameBox:
     """The booted world inside one box: payload upload, init_game, admin calls."""
 
@@ -134,11 +151,14 @@ class GameBox:
         tail = await self.box.run(["tail", "-c", "2000", BOOT_LOG], {})
         raise vf.SandboxError(f"world did not boot within {self.boot_seconds}s: {tail.stdout[-1500:]}")
 
-    async def retire(self, company: int) -> None:
+    async def retire(self, company: int) -> dict[str, Any]:
         try:
-            await self.admin("POST", "/api/admin/retire", {"company": company})
+            return await self.admin("POST", "/api/admin/retire", {"company": company})
         except vf.SandboxError as exc:
             log.warning("retire %s: %s", company, exc)
+            # Keep best-effort retirement semantics, but never manufacture a
+            # successful clock receipt when the admin request failed.
+            return {"requested_company": company, "error_type": type(exc).__name__}
 
     async def run_out(self, timeout: float) -> dict[str, Any]:
         return await self.admin("POST", "/api/admin/run_out", {"timeout_seconds": timeout}, timeout=timeout + 120)
@@ -274,7 +294,11 @@ class OpenTTDEnv(vf.Env[OpenTTDEnvConfig]):
                     api_url=api_url,
                     client_payload=client_payload,
                 )
+                seat_trace: vf.Trace | None = None
+
                 def stamp(trace: vf.Trace) -> None:
+                    nonlocal seat_trace
+                    seat_trace = trace
                     trace.info.update(openttd_company=company, openttd_role=role, openttd_spec=spec.name,
                                       openttd_server_id=deployment.workspace.info.id)
                     inventory["agents"][role]["trace_id"] = trace.id
@@ -285,13 +309,28 @@ class OpenTTDEnv(vf.Env[OpenTTDEnvConfig]):
                     traces.append(trace)
                 finally:
                     async def release() -> None:
+                        requested = time.time()
+                        retirement: dict[str, Any] = {}
                         try:
                             async with asyncio.timeout(90):
-                                await game.retire(company)
+                                retirement = await game.retire(company)
+                        except BaseException as exc:
+                            retirement = {"error_type": type(exc).__name__}
+                            raise
                         finally:
-                            await runtime.backend.stop()
-                            inventory["agents"][role]["status"] = "stopped"
-                            save_inventory()
+                            # Capture the actual admin response BEFORE stopping
+                            # the VM. The sidecar survives incomplete episode export.
+                            try:
+                                record_retirement(audit_dir, company, seat_trace, retirement,
+                                                  requested, time.time())
+                            except Exception as exc:
+                                log.warning("retirement evidence capture failed: %s", type(exc).__name__)
+                                if seat_trace is not None:
+                                    seat_trace.info["openttd_retirement_capture_error"] = type(exc).__name__
+                            finally:
+                                await runtime.backend.stop()
+                                inventory["agents"][role]["status"] = "stopped"
+                                save_inventory()
                     await run_shielded(release())
 
             progress = asyncio.create_task(self.report_progress(game, task, config))

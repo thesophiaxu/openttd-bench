@@ -52,7 +52,10 @@ class CodexCliHarnessConfig(SeatConfig):
     into every seat's CODEX_HOME."""
     model: str | None = None
     """Codex model id; default: the seat's model with any `provider/` prefix stripped."""
-    reasoning_effort: str = Field(default="high", pattern=r"^[a-z]+$")
+    reasoning_effort: str | None = Field(default="high", pattern=r"^[a-z]+$")
+    """Set to None to preserve the provider CLI default (frontier methodology)."""
+    provider_defaults: bool = False
+    """Do not override reasoning effort; retains historical defaults for existing configs."""
     harvest_dir: str = "outputs/raw/codex"
     """Host capture root: <harvest_dir>/<trace.id>. OPENTTD_RUN_DIR, when set,
     overrides it with <run_dir>/raw/codex. Only native JSONL evidence is exported."""
@@ -82,11 +85,12 @@ class CodexCliHarness(SeatHarness[CodexCliHarnessConfig]):
         config = (
             f'model = "{self._model(ctx)}"\n'
             'model_provider = "openai"\n'
-            f'model_reasoning_effort = "{self.config.reasoning_effort}"\n'
             'approval_policy = "never"\n'
             'sandbox_mode = "danger-full-access"\n'
             f'[projects."{paths.workdir}"]\ntrust_level = "trusted"\n'
         )
+        if not self.config.provider_defaults and self.config.reasoning_effort is not None:
+            config = f'model_reasoning_effort = "{self.config.reasoning_effort}"\n' + config
         return {f"{paths.home}/.codex/auth.json": auth, f"{paths.home}/.codex/config.toml": config.encode()}
 
     def seat_env(self, ctx: ModelContext, paths: SeatPaths, endpoint: str, secret: str) -> dict[str, str]:

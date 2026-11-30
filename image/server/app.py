@@ -73,6 +73,7 @@ class Core:
         self.gs_alive = False
         self.configured: dict[str, Any] | None = None
         self.retired: set[int] = set()
+        self.retirement_receipts: dict[int, dict[str, Any]] = {}
         self.accumulator = Accumulator(CARGO_LABELS, MONITORED)
         self.admin = AdminClient("127.0.0.1", ADMIN_PORT, ADMIN_PASSWORD, on_push=self.on_push)
         self.dispatcher = Dispatcher(self.admin)
@@ -437,7 +438,13 @@ class Core:
         was_active = self.barrier.retire(seat)
         self.retired.add(seat)
         self.record_event({"type": "seat_retired", "company": seat, "source": "control_plane"})
-        return {"retired": seat, "was_active": was_active, "clock": self.barrier.status()}
+        receipt = {"retired": seat, "was_active": was_active, "clock": self.barrier.status(),
+                   "observed_unix": time.time()}
+        # The host may retire a seat again during cleanup. Preserve the FIRST
+        # response so a later horizon cannot hide an earlier retirement, and a
+        # correct client retirement at the horizon is still verifiable.
+        first = self.retirement_receipts.setdefault(seat, receipt)
+        return {**receipt, "first_retirement": first}
 
     def run_out(self, timeout: float) -> dict[str, Any]:
         """Admin: retire every seat and run the clock to the horizon."""
