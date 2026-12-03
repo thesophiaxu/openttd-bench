@@ -1163,7 +1163,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2" },
     { name = "pytest", marker = "extra == 'dev'" },
     { name = "uvicorn", marker = "extra == 'dev'" },
-    { name = "verifiers", git = "https://github.com/PrimeIntellect-ai/verifiers.git?rev=540f40faab8c376b85c6afa2f872683b0ed1d4d1" },
+    { name = "verifiers", specifier = ">=0.4.1" },
 ]
 provides-extras = ["dev"]
 
@@ -2169,8 +2169,8 @@ wheels = [
 
 [[package]]
 name = "verifiers"
-version = "0.4.1.dev152"
-source = { git = "https://github.com/PrimeIntellect-ai/verifiers.git?rev=540f40faab8c376b85c6afa2f872683b0ed1d4d1#540f40faab8c376b85c6afa2f872683b0ed1d4d1" }
+version = "0.4.1"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
     { name = "anthropic" },
@@ -2194,6 +2194,10 @@ dependencies = [
     { name = "tomli-w" },
     { name = "typing-extensions" },
     { name = "uvicorn" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/5f/a3/673ed617850b4877d35e3078e0f1e54ebbb052cd795d9f704877b40af946/verifiers-0.4.1.tar.gz", hash = "sha256:8cc3b40168361c89a994003e378fb13c8a6f2b52a92411abf0a8cccd4a82b2c8", size = 457801, upload-time = "2026-11-03T19:50:54.015Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/fc/05/50e2ece8c61a80c20e1888b62c93ea697bdb34f210977ad2a1b1365f024c/verifiers-0.4.1-py3-none-any.whl", hash = "sha256:6a753f66da055fa3546c21458340266045b8d183e61431c429b0324924c15eeb", size = 480816, upload-time = "2026-11-03T19:50:51.258Z" },
 ]
 
 [[package]]

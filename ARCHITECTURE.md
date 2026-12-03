@@ -2,8 +2,7 @@
 
 A multi-agent-by-default OpenTTD benchmark for LLM coding agents.
 
-The supported upstream snapshot is **PrimeIntellect-ai/verifiers commit
-`540f40faab8c376b85c6afa2f872683b0ed1d4d1`**.
+The multi-VM runtime requires `verifiers>=0.4.1`.
 New runs are **Prime-only**: one server VM plus one distinct VM per agent role,
 managed by the environment's `ServicesSpec`. Each agent runs as root with home
 `/root` and runtime workdir `/work`; isolation is by VM, not Unix user.
