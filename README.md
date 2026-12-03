@@ -63,11 +63,7 @@ OUT=$PWD/outputs/multisandbox-smoke
   .venv/bin/vf-run @ configs/prime/sandbox-smoke-deepseek-v41-flash-1017.toml \
   -n 1 -r 1 -c 1 --output-dir "$OUT" --run.dir vf \
   --env.taskset.save-dir "$OUT/saves"
-.venv/bin/python scripts/verify_multisandbox_run.py "$OUT"
 ```
-
-The verifier checks distinct VMs, real model/tool activity, shared final state,
-scoring, saved trajectories, and provider-confirmed VM/LAN teardown.
 
 ### Configs used in blogpost
 
