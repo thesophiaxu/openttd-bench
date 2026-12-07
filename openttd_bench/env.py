@@ -308,7 +308,7 @@ class OpenTTDEnv(vf.Env[OpenTTDEnvConfig]):
                     trace = await getattr(agents, role).run(seat_task, runtime=runtime, on_trace=stamp)
                     traces.append(trace)
                 finally:
-                    async def release() -> None:
+                    async def retire_seat() -> None:
                         requested = time.time()
                         retirement: dict[str, Any] = {}
                         try:
@@ -318,8 +318,8 @@ class OpenTTDEnv(vf.Env[OpenTTDEnvConfig]):
                             retirement = {"error_type": type(exc).__name__}
                             raise
                         finally:
-                            # Capture the actual admin response BEFORE stopping
-                            # the VM. The sidecar survives incomplete episode export.
+                            # Persist the game retirement now. Only deployment.close() may
+                            # stop VMs: deleting one gang member can terminate the server.
                             try:
                                 record_retirement(audit_dir, company, seat_trace, retirement,
                                                   requested, time.time())
@@ -327,11 +327,7 @@ class OpenTTDEnv(vf.Env[OpenTTDEnvConfig]):
                                 log.warning("retirement evidence capture failed: %s", type(exc).__name__)
                                 if seat_trace is not None:
                                     seat_trace.info["openttd_retirement_capture_error"] = type(exc).__name__
-                            finally:
-                                await runtime.backend.stop()
-                                inventory["agents"][role]["status"] = "stopped"
-                                save_inventory()
-                    await run_shielded(release())
+                    await run_shielded(retire_seat())
 
             progress = asyncio.create_task(self.report_progress(game, task, config))
             try:

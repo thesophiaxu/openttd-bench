@@ -14,9 +14,10 @@ from openttd_bench.tasks import free_for_all
 from openttd_bench.taskset import OpenTTDConfig, OpenTTDTask
 
 
-@pytest.mark.parametrize("failure", [None, "agent", "cancel", "provision"])
+@pytest.mark.parametrize("failure", [None, "agent", "cancel", "provision", "run_out"])
 def test_episode_owns_distinct_targets_through_failures(tmp_path, monkeypatch, failure):
     events, deployments, runs = [], [], []
+    first_retired = asyncio.Event()
     spec = free_for_all.spec(101)
     spec = spec.model_copy(update={"companies": spec.companies[:2]})
     task = OpenTTDTask(vf.TaskData(idx=1, prompt="go"), spec)
@@ -57,6 +58,7 @@ def test_episode_owns_distinct_targets_through_failures(tmp_path, monkeypatch, f
                     raise RuntimeError("partial provision")
 
         async def close(self):
+            events.append(("close", None))
             for backend in self.target_backends.values():
                 await backend.stop()
 
@@ -68,20 +70,30 @@ def test_episode_owns_distinct_targets_through_failures(tmp_path, monkeypatch, f
             return {"date": "1950"}
 
         async def snapshot(self):
+            events.append(("snapshot", None))
             return {"companies": {str(i): {"cash": c.starting_cash, "loan": c.starting_loan,
                                            "max_loan": 500000} for i, c in enumerate(spec.companies)}}
 
         async def save(self, name):
-            return {"exists": False}
+            return {"exists": name.startswith("terminal-"), "path": "terminal.sav"}
+
+        async def read(self, path):
+            assert path == "terminal.sav"
+            events.append(("read_terminal", None))
+            return b"save"
 
         async def retire(self, company):
             assert not self.box.backend.stopped
             events.append(("retire", company))
+            first_retired.set()
+            return {"company": company}
 
         async def run_out(self, timeout):
             assert not self.box.backend.stopped
-            assert all(b.stopped for r, b in deployments[0].target_backends.items() if r != "main")
+            assert not any(b.stopped for b in deployments[0].target_backends.values())
             events.append(("run_out", None))
+            if failure == "run_out":
+                raise RuntimeError("run-out failed")
             return {"status": "horizon"}
 
     monkeypatch.setattr(module, "make_backend", Backend)
@@ -116,7 +128,9 @@ def test_episode_owns_distinct_targets_through_failures(tmp_path, monkeypatch, f
                 if self.role == "p1":
                     if failure == "agent":
                         raise RuntimeError("one agent failed")
-                await asyncio.sleep(0)
+                else:
+                    await asyncio.wait_for(first_retired.wait(), timeout=5)
+                    assert not deployments[0].target_backends["p1"].stopped
                 return trace
 
         agents = SimpleNamespace(p1=Agent("p1", 1), p2=Agent("p2", 2))
@@ -129,6 +143,9 @@ def test_episode_owns_distinct_targets_through_failures(tmp_path, monkeypatch, f
         elif failure == "provision":
             with pytest.raises(RuntimeError, match="partial provision"):
                 await running
+        elif failure == "run_out":
+            with pytest.raises(RuntimeError, match="run-out failed"):
+                await running
         else:
             await running
 
@@ -140,8 +157,11 @@ def test_episode_owns_distinct_targets_through_failures(tmp_path, monkeypatch, f
             assert trace.info["openttd_role"] == role and trace.info["openttd_company"] == company
             assert events.index(("retire", company)) < events.index(("stop", role))
     if failure in (None, "agent"):
-        assert events[-1] == ("stop", "episode")
-        assert ("run_out", None) in events
+        end = events.index(("run_out", None))
+        assert end < events.index(("snapshot", None), end) < events.index(("read_terminal", None))
+        assert events.index(("read_terminal", None)) < events.index(("close", None))
+    assert events.count(("close", None)) == 1
+    assert all(i > events.index(("close", None)) for i, (kind, _) in enumerate(events) if kind == "stop")
     inventory = json.loads(next((tmp_path / "live/runtimes").glob("*.json")).read_text())
     assert inventory["server"]["status"] == "closed"
     assert "token" not in json.dumps(inventory)
